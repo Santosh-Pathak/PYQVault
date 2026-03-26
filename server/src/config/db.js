@@ -1,17 +1,42 @@
 const mongoose = require('mongoose');
 
+let mongoServer;
+
 const connectDB = async () => {
   const maxRetries = 5;
   let retries = 0;
 
+  const connect = async () => {
+    let uri = process.env.MONGODB_URI;
+
+    if (!uri || uri.includes('localhost')) {
+      try {
+        const { MongoMemoryServer } = require('mongodb-memory-server');
+        console.log('Starting in-memory MongoDB server...');
+        mongoServer = await MongoMemoryServer.create();
+        uri = mongoServer.getUri();
+        console.log('In-memory MongoDB server started');
+      } catch (error) {
+        console.warn('Failed to start in-memory MongoDB:', error.message);
+        if (!process.env.MONGODB_URI) {
+          throw new Error('Please set MONGODB_URI environment variable or install MongoDB locally');
+        }
+        throw error;
+      }
+    }
+
+    const conn = await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
+    return conn;
+  };
+
   while (retries < maxRetries) {
     try {
-      const conn = await mongoose.connect(process.env.MONGODB_URI, {
-        serverSelectionTimeoutMS: 5000,
-        socketTimeoutMS: 45000,
-      });
-      console.log(`MongoDB Connected: ${conn.connection.host}`);
-      return conn;
+      const connection = await connect();
+      console.log(`MongoDB Connected: ${connection.connection.host}`);
+      return connection;
     } catch (error) {
       retries++;
       console.error(`MongoDB connection attempt ${retries} failed:`, error.message);
@@ -26,4 +51,12 @@ const connectDB = async () => {
   }
 };
 
+const disconnectDB = async () => {
+  if (mongoServer) {
+    await mongoServer.stop();
+  }
+  await mongoose.disconnect();
+};
+
 module.exports = connectDB;
+module.exports.disconnectDB = disconnectDB;
