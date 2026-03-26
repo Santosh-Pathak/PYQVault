@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const adminPaperController = require('../controllers/adminController');
+const scraperController = require('../controllers/scraperController');
 const authMiddleware = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { body } = require('express-validator');
@@ -60,5 +61,7 @@ router.post(
 );
 
 router.patch('/exams/:id', adminPaperController.updateExam);
+
+router.post('/scrape/run', scraperController.runScrapers);
 
 module.exports = router;

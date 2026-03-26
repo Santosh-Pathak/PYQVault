@@ -8,7 +8,12 @@
     "start": "node index.js",
     "seed": "node src/config/seed.js"
   },
-  "keywords": ["pyq", "question-papers", "education", "api"],
+  "keywords": [
+    "pyq",
+    "question-papers",
+    "education",
+    "api"
+  ],
   "author": "PYQVault",
   "license": "MIT",
   "dependencies": {
@@ -28,6 +33,7 @@
     "node-cron": "^3.0.3"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^11.0.1",
     "nodemon": "^3.1.0"
   }
 }

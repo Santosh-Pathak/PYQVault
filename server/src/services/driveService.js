@@ -20,6 +20,10 @@ const driveService = {
     const media = {
       mimeType: mimeType,
       body: require('stream').Readable.from(buffer)
+    const { Readable } = require('stream');
+    const media = {
+      mimeType: mimeType,
+      body: Readable.from(buffer)
     };
 
     try {

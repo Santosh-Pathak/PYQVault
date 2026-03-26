@@ -7,10 +7,33 @@ const authRoutes = require('./routes/auth');
 const examRoutes = require('./routes/exams');
 const paperRoutes = require('./routes/papers');
 const adminRoutes = require('./routes/admin');
+const Exam = require('./models/Exam');
 
 const app = express();
 
+const seedExams = [
+  { slug: 'upsc-cse', name: 'UPSC Civil Services Examination', shortName: 'UPSC CSE', authority: 'Union Public Service Commission', category: 'central-govt', description: 'The Civil Services Examination is a nationwide competitive examination conducted by the Union Public Service Commission for recruitment to various Civil Services of the Government of India.' },
+  { slug: 'ssc-cgl', name: 'Staff Selection Commission - Combined Graduate Level', shortName: 'SSC CGL', authority: 'Staff Selection Commission', category: 'central-govt', description: 'SSC CGL is a competitive exam conducted by Staff Selection Commission for recruitment to various posts in ministries, departments, and organizations of the Government of India.' },
+  { slug: 'ibps-po', name: 'Institute of Banking Personnel Selection - Probationary Officer', shortName: 'IBPS PO', authority: 'Institute of Banking Personnel Selection', category: 'banking', description: 'IBPS PO examination is conducted for recruitment of Probationary Officers in various public sector banks in India.' },
+  { slug: 'rrb-ntpc', name: 'Railway Recruitment Board - Non Technical Popular Categories', shortName: 'RRB NTPC', authority: 'Railway Recruitment Board', category: 'railway', description: 'RRB NTPC exam recruits candidates for various posts in Indian Railways.' },
+  { slug: 'gate-cs', name: 'Graduate Aptitude Test in Engineering - Computer Science', shortName: 'GATE CS', authority: 'IIT (Rotating)', category: 'engineering', description: 'GATE is an examination that tests the comprehensive understanding of various undergraduate subjects in Engineering and Science.' },
+  { slug: 'cat', name: 'Common Admission Test', shortName: 'CAT', authority: 'Indian Institutes of Management', category: 'management', description: 'CAT is a computer-based test for admission to graduate management programs at Indian Institutes of Management and other top B-schools.' }
+];
+
 app.use(helmet());
+
+app.post('/api/seed', async (req, res) => {
+  try {
+    const count = await Exam.countDocuments();
+    if (count > 0) {
+      return res.json({ success: true, message: `Database already has ${count} exams` });
+    }
+    await Exam.insertMany(seedExams);
+    res.json({ success: true, message: `Seeded ${seedExams.length} exams` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
 
 const limiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 900000,
