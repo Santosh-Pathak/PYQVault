@@ -17,6 +17,9 @@ const driveService = {
       parents: [folderId]
     };
 
+    const media = {
+      mimeType: mimeType,
+      body: require('stream').Readable.from(buffer)
     const { Readable } = require('stream');
     const media = {
       mimeType: mimeType,
