@@ -3,6 +3,10 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const errorHandler = require('./middleware/errorHandler');
+const authRoutes = require('./routes/auth');
+const examRoutes = require('./routes/exams');
+const paperRoutes = require('./routes/papers');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 
@@ -29,6 +33,11 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'PYQVault API is running', timestamp: new Date() });
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/exams', examRoutes);
+app.use('/api/papers', paperRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
