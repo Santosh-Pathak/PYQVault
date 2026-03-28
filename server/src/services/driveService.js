@@ -1,15 +1,66 @@
 const { getDriveClient } = require('../config/googleDrive');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const getApiPublicUrl = () => {
+  // Used for local fallback driveLink generation so the frontend can iframe the PDF.
+  // Example: http://localhost:5001
+  return process.env.API_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`;
+};
+
+const getUploadsDir = () => path.resolve(__dirname, '../../uploads');
+
+const uploadFileLocal = async (buffer, fileId) => {
+  const uploadsDir = getUploadsDir();
+  fs.mkdirSync(uploadsDir, { recursive: true });
+
+  const filePath = path.join(uploadsDir, `${fileId}.pdf`);
+  fs.writeFileSync(filePath, buffer);
+
+  return {
+    fileId,
+    // This is a local-serving URL (see `server/src/app.js` route `/api/files/:fileId`)
+    driveLink: `${getApiPublicUrl()}/api/files/${fileId}`,
+    size: buffer.length
+  };
+};
+
+const deleteFileLocal = async (fileId) => {
+  const filePath = path.join(getUploadsDir(), `${fileId}.pdf`);
+  try {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    return true;
+  } catch (error) {
+    throw new Error(`Failed to delete local file: ${error.message}`);
+  }
+};
+
+const getFileMetadataLocal = async (fileId) => {
+  const filePath = path.join(getUploadsDir(), `${fileId}.pdf`);
+  if (!fs.existsSync(filePath)) throw new Error('File not found');
+
+  const stat = fs.statSync(filePath);
+  return {
+    id: fileId,
+    name: fileId,
+    size: stat.size,
+    mimeType: 'application/pdf',
+    createdTime: stat.birthtime,
+    modifiedTime: stat.mtime
+  };
+};
 
 const driveService = {
   async uploadFile(buffer, fileName, mimeType) {
     const drive = getDriveClient();
-    if (!drive) {
-      throw new Error('Google Drive not configured');
-    }
-
     const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
-    if (!folderId) {
-      throw new Error('Google Drive folder ID not configured');
+
+    // Fallback mode: if Google Drive isn't configured, store files locally.
+    if (!drive || !folderId) {
+      const fileId = crypto.randomUUID();
+      const localMeta = await uploadFileLocal(buffer, fileId);
+      return { ...localMeta, name: fileName, mimeType };
     }
 
     const fileMetadata = {
@@ -56,7 +107,7 @@ const driveService = {
   async deleteFile(fileId) {
     const drive = getDriveClient();
     if (!drive) {
-      throw new Error('Google Drive not configured');
+      return deleteFileLocal(fileId);
     }
 
     try {
@@ -75,7 +126,7 @@ const driveService = {
   async getFileMetadata(fileId) {
     const drive = getDriveClient();
     if (!drive) {
-      throw new Error('Google Drive not configured');
+      return getFileMetadataLocal(fileId);
     }
 
     try {

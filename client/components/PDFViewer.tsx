@@ -26,7 +26,11 @@ export default function PDFViewer({ paper, onClose }: PDFViewerProps) {
 
   if (!paper) return null;
 
-  const embedUrl = paper.driveLink.replace('/view', '/preview');
+  // Google Drive supports /view -> /preview embedding.
+  // For local mode we serve a direct `/api/files/:fileId` URL.
+  const embedUrl = paper.driveLink.includes('drive.google.com')
+    ? paper.driveLink.replace('/view', '/preview')
+    : paper.driveLink;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">

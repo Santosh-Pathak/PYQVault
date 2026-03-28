@@ -84,8 +84,12 @@ export const adminApi = {
     });
     return response.data;
   },
-  getPending: async (page = 1, limit = 20) => {
-    const response = await api.get('/admin/papers/pending', { params: { page, limit } });
+  // This endpoint is reused for all moderation views via `status` query:
+  // status=pending|approved|rejected|all
+  getPending: async (status: string = 'pending', page = 1, limit = 20) => {
+    const response = await api.get('/admin/papers/pending', {
+      params: { status, page, limit }
+    });
     return response.data;
   },
   update: async (id: string, data: { status?: string; year?: number; shift?: string; subject?: string }) => {

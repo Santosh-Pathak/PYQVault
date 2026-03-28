@@ -12,10 +12,14 @@ const connectDB = async () => {
     if (!uri || uri.includes('localhost')) {
       try {
         const { MongoMemoryServer } = require('mongodb-memory-server');
-        console.log('Starting in-memory MongoDB server...');
-        mongoServer = await MongoMemoryServer.create();
+        if (!mongoServer) {
+          console.log('Starting in-memory MongoDB server...');
+          mongoServer = await MongoMemoryServer.create();
+          console.log('In-memory MongoDB server started');
+        } else {
+          console.log('Reusing existing in-memory MongoDB server...');
+        }
         uri = mongoServer.getUri();
-        console.log('In-memory MongoDB server started');
       } catch (error) {
         console.warn('Failed to start in-memory MongoDB:', error.message);
         if (!process.env.MONGODB_URI) {

@@ -19,7 +19,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: '/', label: 'Home' },
-    { href: '/search', label: 'Browse' }
+    { href: '/search', label: 'Search Papers' }
   ];
 
   return (

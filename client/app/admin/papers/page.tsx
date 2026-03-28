@@ -18,12 +18,9 @@ export default function AdminPapers() {
   const { data, isLoading } = useQuery({
     queryKey: ['adminPapers', statusFilter],
     queryFn: async () => {
-      if (statusFilter === 'pending') {
-        const response = await adminApi.getPending();
-        return { data: response.data, pagination: response.pagination };
-      }
-      const response = await adminApi.getPending(1, 100);
-      return { data: response.data, pagination: response.pagination };
+      // Fetch matching moderation view from backend.
+      const response = await adminApi.getPending(statusFilter, 1, 100);
+      return response;
     },
   });
 

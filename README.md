@@ -7,7 +7,7 @@ A full-stack web application for browsing, searching, and downloading Previous Y
 - **Browse Exams**: Explore PYQs organized by exam (UPSC, SSC, IBPS, GATE, CAT, etc.)
 - **Year-wise Navigation**: Filter papers by year
 - **Full-text Search**: Search across all papers using keywords
-- **PDF Viewer**: Preview papers directly in the browser via Google Drive integration
+- **PDF Viewer**: Preview papers directly in the browser (Google Drive in production, local fallback in dev)
 - **Admin Panel**: Secure dashboard for uploading and managing papers
 - **Auto-scraping**: Automated scrapers for UPSC and SSC websites (runs weekly)
 
@@ -70,6 +70,7 @@ ADMIN_PASSWORD_HASH=bcrypt-hash
 GOOGLE_SERVICE_ACCOUNT_KEY_FILE=./service-account-key.json
 GOOGLE_DRIVE_FOLDER_ID=your-folder-id
 PORT=5000
+API_PUBLIC_URL=http://localhost:5000
 ```
 
 **Frontend (.env.local)**

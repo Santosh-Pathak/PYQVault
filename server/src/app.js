@@ -8,6 +8,8 @@ const examRoutes = require('./routes/exams');
 const paperRoutes = require('./routes/papers');
 const adminRoutes = require('./routes/admin');
 const Exam = require('./models/Exam');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 
@@ -55,6 +57,24 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'PYQVault API is running', timestamp: new Date() });
+});
+
+// Local fallback file serving (used when Google Drive credentials are not configured).
+// driveLink for local mode will point here: `${API_PUBLIC_URL}/api/files/:fileId`
+app.get('/api/files/:fileId', (req, res) => {
+  try {
+    const uploadsDir = path.resolve(__dirname, '../../uploads');
+    const filePath = path.join(uploadsDir, `${req.params.fileId}.pdf`);
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ success: false, error: 'File not found' });
+    }
+
+    res.setHeader('Content-Type', 'application/pdf');
+    fs.createReadStream(filePath).pipe(res);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'Failed to serve file' });
+  }
 });
 
 app.use('/api/auth', authRoutes);

@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import ExamCard from '@/components/ExamCard';
 import { PageLoader } from '@/components/LoadingSpinner';
 import { BookOpen, Search, Filter } from 'lucide-react';
+import Link from 'next/link';
 
 const CATEGORIES = [
   { value: '', label: 'All Exams' },
@@ -86,6 +87,28 @@ export default function HomePage() {
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-3">Popular Exams</h2>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { slug: 'upsc-cse', label: 'UPSC CSE' },
+              { slug: 'ssc-cgl', label: 'SSC CGL' },
+              { slug: 'ibps-po', label: 'IBPS PO' },
+              { slug: 'rrb-ntpc', label: 'RRB NTPC' },
+              { slug: 'gate-cs', label: 'GATE CS' },
+              { slug: 'cat', label: 'CAT' }
+            ].map((exam) => (
+              <Link
+                key={exam.slug}
+                href={`/${exam.slug}`}
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-colors"
+              >
+                {exam.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <Filter className="h-5 w-5 text-gray-400" />

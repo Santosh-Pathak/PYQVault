@@ -68,12 +68,19 @@ const adminPaperController = {
       const { page = 1, limit = 20 } = req.query;
       const skip = (parseInt(page) - 1) * parseInt(limit);
 
+      // UI reuses this endpoint for multiple statuses.
+      // - pending (default): pending review queue
+      // - approved/rejected: admin moderation history
+      // - all: everything
+      const status = (req.query.status || 'pending').toString();
+      const filter = status === 'all' ? {} : { status };
+
       const [papers, total] = await Promise.all([
-        Paper.find({ status: 'pending' })
+        Paper.find(filter)
           .sort({ createdAt: -1 })
           .skip(skip)
           .limit(parseInt(limit)),
-        Paper.countDocuments({ status: 'pending' })
+        Paper.countDocuments(filter)
       ]);
 
       res.json({
